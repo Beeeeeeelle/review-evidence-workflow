@@ -529,6 +529,41 @@ def build(project,out,reviewer,render_pages=False):
     (out/'READ_FIRST.txt').write_text('Open OPEN_ME.html. Use the human-developed codebook and complete source.\nMode: '+data['review_mode']+'\nIndependent packages omit AI proposals and all other reviewer feedback.\nExport JSON to return your work to the coordinator; import your own JSON to resume.\nA sent package or matching answers do not prove independent reviewer conduct.\nActivity estimates are not total work time or measured time savings.\n',encoding='utf-8')
     return {'package':str(out),'records':len(data['bundle']['records']),'fields':len(assigned_keys(c,b,items,reviewer)),'mode':data['review_mode']}
 
+def build_adjudication(project, comparison_path, out):
+    project, comparison_path, out = Path(project).resolve(), Path(comparison_path).resolve(), Path(out).resolve()
+    c, b, items = load_project(project, True)
+    comparison = read(comparison_path)
+    for k, v in binding(c, b).items():
+        require(comparison.get(k) == v, f'Comparison binding mismatch: {k}')
+    expected = comparison_from_returns(c, b, items, comparison.get('returns', []), comparison.get('return_hashes', []))
+    require(comparison.get('items') == expected['items'] and comparison.get('counts') == expected['counts'], 'Comparison differs from its reviewer returns')
+    require(not out.exists(), 'Output already exists; use a new versioned directory')
+    records = {r['record_id']: r for r in b['records']}
+    rows = []
+    out.mkdir(parents=True)
+    for row in comparison['items']:
+        rec, proposal, field = items[row['key']]
+        rid = rec['record_id']
+        rows.append({**copy.deepcopy(row), 'record_id': rid, 'record_title': rec['title'],
+                     'field': {k: copy.deepcopy(field[k]) for k in ('id', 'label', 'definition', 'options', 'allow_missingness') if k in field},
+                     'proposal': {k: copy.deepcopy(proposal[k]) for k in ('status', 'value', 'rationale', 'missingness', 'evidence', 'checked_locations') if k in proposal},
+                     'source': {'path': 'sources/' + rid + '.pdf', 'page_count': rec['source']['page_count']}})
+    for rid in {r['record_id'] for r in rows}:
+        target = out/'sources'/(rid + '.pdf')
+        target.parent.mkdir(exist_ok=True)
+        shutil.copy2(source_path(project, records[rid]['source']['path']), target)
+    data = {'title': c.get('title', c['project_id']), 'binding': binding(c, b),
+            'comparison_sha256': digest(comparison), 'rows': rows,
+            'quote_word_limit': c['evidence']['quote_word_limit'], 'tool_version': VERSION}
+    payload = json.dumps(data, ensure_ascii=False).replace('<', '\\u003c').replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+    (out/'data.js').write_text('window.ADJUDICATION_DATA = ' + payload + ';\n', encoding='utf-8')
+    for name in ('ADJUDICATE.html', 'adjudication.js', 'adjudication.css'):
+        shutil.copy2(ROOT/'assets'/name, out/name)
+    (out/'READ_FIRST.txt').write_text('Coordinator-only package. Open ADJUDICATE.html. Compare returned reviews and source PDF, reveal the AI proposal when useful, and record human decisions. Export decisions JSON, then run finalize with the original comparison JSON. Do not distribute this package to independent reviewers before they finish and return their work.\n', encoding='utf-8')
+    save(out/'package-manifest.json', {**binding(c, b), 'comparison_sha256': digest(comparison),
+                                      'tool_version': VERSION, 'built_at': now(), 'fields': len(rows)})
+    return {'package': str(out), 'fields': len(rows), 'records': len({r['record_id'] for r in rows})}
+
 def new_round(project, out, round_id, purpose, mode=None, codebook_version=None, record_ids=None):
     project,out=Path(project).resolve(),Path(out).resolve()
     c,b,items=load_project(project,True)
@@ -589,6 +624,7 @@ def main():
     p = sub.add_parser('init');p.add_argument('project');p.add_argument('--project-id', default='new-review')
     p = sub.add_parser('validate');p.add_argument('project');p.add_argument('--check-files', action='store_true');p.add_argument('--return-file')
     p = sub.add_parser('build');p.add_argument('project');p.add_argument('--out', required=True);p.add_argument('--reviewer', required=True);p.add_argument('--render-pages', action='store_true')
+    p = sub.add_parser('build-adjudication');p.add_argument('project');p.add_argument('--comparison', required=True);p.add_argument('--out', required=True)
     p = sub.add_parser('compare');p.add_argument('project');p.add_argument('--returns', nargs='+', required=True);p.add_argument('--out', required=True)
     p = sub.add_parser('finalize');p.add_argument('project');p.add_argument('--comparison', required=True);p.add_argument('--decisions', required=True);p.add_argument('--out', required=True)
     p = sub.add_parser('dossier');p.add_argument('pdf');p.add_argument('--record-id', required=True);p.add_argument('--out', required=True)
@@ -617,6 +653,7 @@ def main():
                   'warnings': ['Text extraction does not verify identity or reading order; inspect tables and ambiguous pages.']}
         save(args.out, result);result = {'dossier': args.out, 'pages': count}
     elif args.command == 'build':result = build(args.project, args.out, args.reviewer, args.render_pages)
+    elif args.command == 'build-adjudication':result = build_adjudication(args.project, args.comparison, args.out)
     elif args.command == 'new-round':result = new_round(args.project,args.out,args.round_id,args.purpose,args.mode,args.codebook_version,args.record_ids)
     elif args.command == 'seed':result = seed(args.config,args.source_manifest,args.out,args.assignment_id)
     else:

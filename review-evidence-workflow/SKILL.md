@@ -72,7 +72,8 @@ before choosing commands; an unavailable retrieval skill does not block verified
    The reader supports a draggable/keyboard-adjustable PDF divider and independent
    scrolling/zoom. Optional `pdfplumber` in the build environment enables unique exact-quote
    highlights; inspect actual source alignment and preserve no-match/ambiguous fallbacks.
-   Open `OPEN_ME.html`; check source navigation, answer actions, draft saving and JSON
+   Open `OPEN_ME.html`; check source navigation, one-click proposal reveal in assisted
+   packages, answer actions, draft saving and JSON
    export/import. Packages contain assigned full texts: distribute through the team's
    authorized channel. Do not send email or messages without the user's instruction.
    Completion: functioning reviewer packages bound to this round and source versions.
@@ -85,6 +86,9 @@ before choosing commands; an unavailable retrieval skill does not block verified
    fields. Independent concordance compares values/missingness only; evidence quality
    still needs judgment. Mixed modes cannot be called independent agreement. Humans resolve
    semantic differences and authorize release; record actual instructions in decisions.
+   `build-adjudication` can package the validated comparison as a coordinator-only browser
+   panel with reviewer responses, a one-click AI reveal, source PDF and decision export.
+   Never distribute that package to an independent reviewer before their work is returned.
    `finalize` enforces coverage and keeps unresolved/stale items explicit. Completion:
    an authorized ledger or a precise unresolved queue; package completion is not review completion.
 7. **Continue or revise.** `new-round` creates a new assignment. A changed codebook version
@@ -106,6 +110,7 @@ python3 scripts/review_workflow.py validate /path/review-v1 --check-files
 python3 scripts/review_workflow.py build /path/review-v1 --reviewer reviewer-a --render-pages --out /path/package-a-v1
 python3 scripts/review_workflow.py validate /path/review-v1 --return-file /path/return-a.json
 python3 scripts/review_workflow.py compare /path/review-v1 --returns /path/return-a.json /path/return-b.json --out /path/comparison-v1.json
+python3 scripts/review_workflow.py build-adjudication /path/review-v1 --comparison /path/comparison-v1.json --out /path/adjudication-v1
 python3 scripts/review_workflow.py finalize /path/review-v1 --comparison /path/comparison-v1.json --decisions /path/decisions-v1.json --out /path/ledger-v1.json
 python3 scripts/review_workflow.py new-round /path/review-v1 --round-id batch-v2 --purpose 'AI coding with human verification' --mode assisted_verification --out /path/review-v2
 ```

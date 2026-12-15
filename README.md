@@ -127,7 +127,7 @@ Start with ten papers, five, or another useful sample. Continue with AI coding p
 
 | | Assisted verification | Independent review |
 |---|---|---|
-| Visible material | AI proposal, reason, evidence and original PDF | Human codebook, original PDF and blank form |
+| Visible material | AI proposal, reason and evidence after one click; original PDF | Human codebook, original PDF and blank form |
 | Reviewer action | Correct / Revise / Unclear, with reasons | Enter value, rationale and source locations; save or defer |
 | Package contents | Assigned proposals | AI suggestions and peer feedback omitted from the data |
 | Useful when | Applying calibrated rules to another batch | People should code before seeing suggestions |
@@ -142,6 +142,8 @@ Start with ten papers, five, or another useful sample. Continue with AI coding p
 </details>
 
 The agent can configure **records, fields, order, stages, groups, labels, instructions, mode, conditional routes and coverage requirements** per round or reviewer. Settings are supplied through configuration files; there is no visual settings editor in v1.1. Reviewers receive their own package and return files to the coordinator. [Modes, settings and round transitions](review-evidence-workflow/references/rounds.md).
+
+After returns arrive, `build-adjudication` creates a coordinator-only browser panel. It places reviewer answers and source evidence beside a one-click AI reveal and the complete PDF, records human decisions, and exports a JSON file accepted by `finalize`. [Commands and decision rules](docs/ADJUDICATION.md). The independent reviewer package remains free of AI proposals.
 
 ## Try it
 
@@ -183,7 +185,7 @@ Use a new output directory. Try `primary-study-assisted/OPEN_ME.html` or `review
 
 ## What has been checked?
 
-**47 distinct automated tests**, local Python 3.9/3.12 checks, a fresh-context workflow trial, browser interactions, and six synthetic packages across three domains. The conditional screening/coding route was additionally exercised in the browser for pending, Include and Exclude states. The [v1.2.0 release-commit CI run](https://github.com/Beeeeeeelle/review-evidence-workflow/actions/runs/36187005213) passed on Ubuntu/Python 3.11; the new conditional-route checks are recorded separately. [Validation record and limits](docs/VALIDATION.md).
+**48 distinct automated tests**, local Python 3.9/3.12 checks, a fresh-context workflow trial, browser interactions, and six synthetic packages across three domains. The conditional screening/coding route was additionally exercised in the browser for pending, Include and Exclude states. The reveal and adjudication panels were checked with a fictional mixed-mode return, browser export and `finalize`. The [v1.2.0 release-commit CI run](https://github.com/Beeeeeeelle/review-evidence-workflow/actions/runs/36187005213) passed on Ubuntu/Python 3.11; later checks are local. [Validation record and limits](docs/VALIDATION.md).
 
 These checks establish specific software behaviors, including mismatched-return rejection, independent-package omission, source replacement handling and unresolved-state preservation. They do not establish AI accuracy, universal scientific validity or measured time savings. The intended benefit is less manual preparation and easier verification; that efficiency claim still needs a comparative study.
 

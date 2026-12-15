@@ -127,7 +127,7 @@ Agent 交付**来源清单、个人审阅包、分歧比较和决策台账**；c
 
 | | AI 辅助核验 | 独立审阅 |
 |---|---|---|
-| 看到的内容 | AI 提案、理由、证据和原始 PDF | 人的 codebook、原始 PDF 和空白表单 |
+| 看到的内容 | 点击一次展开 AI 提案、理由和证据；可读原始 PDF | 人的 codebook、原始 PDF 和空白表单 |
 | 人怎样做 | Correct / Revise / Unclear，填写理由 | 自己填写值、理由、原文位置，保存或延后 |
 | 包内数据 | 本人获分配的提案 | 不含 AI 建议与他人反馈 |
 | 适合何时 | 把校准后的规则应用于下一批文献 | 希望审阅者先形成自己的编码 |
@@ -142,6 +142,8 @@ Agent 交付**来源清单、个人审阅包、分歧比较和决策台账**；c
 </details>
 
 Agent 可以按轮次或审阅者配置**文献、字段、顺序、阶段、分组、标签、说明、模式、条件分支和覆盖要求**。v1.1 通过配置文件调整，尚无可视化设置编辑器。审阅者拿到自己的包，完成后发还文件。[模式、设置与轮次转换](review-evidence-workflow/references/rounds.md)。
+
+收到回传后，`build-adjudication` 可生成仅供协调者使用的浏览器裁决面板：并排查看审阅者答案与证据，点击展开 AI 提案，同时查阅完整 PDF；记录人工选择、修正或暂缓，并导出可供 `finalize` 校验的决策 JSON。[命令与操作说明](docs/ADJUDICATION.md)。独立审阅包仍完全不含 AI 提案。
 
 ## 怎样开始？
 
@@ -183,7 +185,7 @@ python3 examples/make_examples.py --out /tmp/review-workflow-demo --render-pages
 
 ## 验证到了什么程度？
 
-已完成 **47 项不同的自动测试**、本地 Python 3.9/3.12 检查、一次独立新上下文执行、浏览器交互检查，以及三个领域的六份模拟包。新的条件筛选／coding 分支还在浏览器中分别检查了未选择、Include 和 Exclude 状态。[v1.2.0 发布提交的 CI](https://github.com/Beeeeeeelle/review-evidence-workflow/actions/runs/36187005213) 在 Ubuntu/Python 3.11 通过；新的条件分支检查另行记录。[完整验证记录与边界](docs/VALIDATION.md)。
+已完成 **48 项不同的自动测试**、本地 Python 3.9/3.12 检查、一次独立新上下文执行、浏览器交互检查，以及三个领域的六份模拟包。新的条件筛选／coding 分支还在浏览器中分别检查了未选择、Include 和 Exclude 状态。点击展开与并排裁决面板已用虚构的混合模式回传、浏览器导出和 `finalize` 校验。[v1.2.0 发布提交的 CI](https://github.com/Beeeeeeelle/review-evidence-workflow/actions/runs/36187005213) 在 Ubuntu/Python 3.11 通过；后续检查为本地验证。[完整验证记录与边界](docs/VALIDATION.md)。
 
 这些检查验证了特定软件行为，例如拒绝版本不匹配的回传、独立包移除建议、更换来源后处理受影响字段，以及保留未解决状态。它们不等于证明 AI 准确率、所有综述都适用，或已经测得节省多少时间。减少准备工作、帮助人更快核验是设计目标，效率仍需比较研究来测量。
 

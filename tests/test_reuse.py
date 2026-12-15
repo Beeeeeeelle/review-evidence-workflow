@@ -97,6 +97,19 @@ class Reuse(unittest.TestCase):
         with self.assertRaises(ValueError):rw.build(dest,self.p/'package','reviewer-a')
     def test_independent_package_only_copies_assigned_pdfs(self):
         self.configure();self.actual_source();second=copy.deepcopy(self.b['records'][0]);second['record_id']='R2';second['items'][1]['depends_on']=['R2/a'];self.b['records'].append(second);self.c['verification']['min_reviewers']=1;self.c['verification']['reviewer_profiles']={'reviewer-a':{'record_ids':['R1']},'reviewer-b':{'record_ids':['R2']}};self.write();out=self.p/'package';rw.build(self.p,out,'reviewer-a');self.assertEqual([p.name for p in (out/'sources').iterdir()],['R1.pdf'])
+    def test_adjudication_package_binds_comparison_and_source(self):
+        self.actual_source();self.c,self.b,self.items=rw.load_project(self.p,True)
+        comp=rw.comparison_from_returns(self.c,self.b,self.items,[self.ret(),self.ret('reviewer-b','revise','Check the quote')],[])
+        path=self.p/'comparison.json';rw.save(path,comp)
+        out=self.p/'adjudication';result=rw.build_adjudication(self.p,path,out)
+        self.assertEqual(result['fields'],2)
+        self.assertTrue((out/'ADJUDICATE.html').exists())
+        self.assertEqual((out/'sources/R1.pdf').read_bytes(),(self.p/'sources/R1.pdf').read_bytes())
+        self.assertIn('Synthetic fixture only',(out/'data.js').read_text())
+        self.assertEqual(rw.read(out/'package-manifest.json')['comparison_sha256'],rw.digest(comp))
+        with self.assertRaises(ValueError):rw.build_adjudication(self.p,path,out)
+        comp['items'][0]['state']='accepted_by_required_reviewers';tampered=self.p/'tampered.json';rw.save(tampered,comp)
+        with self.assertRaises(ValueError):rw.build_adjudication(self.p,tampered,self.p/'tampered-package')
     def test_conditional_config_projects_route_rules(self):
         self.configure_conditional();payload=rw.package_payload(self.c,self.b,self.items,'reviewer-a',False)
         self.assertEqual(payload['config']['ui']['stages'][1]['applies_when']['field_id'],'eligibility')

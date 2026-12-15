@@ -163,7 +163,7 @@ contains demonstration responses, not human coauthor returns.
 
 ## Conditional screen-and-code route (2026-10-06)
 
-The suite now contains 47 distinct tests. Five conditional-flow tests cover config
+The suite then contained 47 distinct tests. Five conditional-flow tests cover config
 projection, Include routing, Exclude routing, a draft controller that opens a branch
 without counting as complete, and rejection of assisted, overlapping-reviewer or
 dual-required-review configurations. Existing source, return-binding, comparison,
@@ -182,3 +182,19 @@ The route changed before eligibility evidence was complete, as designed. Backend
 separately confirmed that only the active branch is accepted into comparison/finalization
 and that inactive fields appear in `not_applicable_fields`. These checks establish routing
 behavior, not the scientific validity of any eligibility or coding rule.
+
+## Proposal reveal and adjudication panel (2026-12-15)
+
+The suite now contains 48 distinct tests; one new test builds a coordinator package from
+a validated comparison, checks its source copy and comparison hash, and rejects altered
+comparison states and output overwrites. All tests passed on local Python 3.9; one
+optional pdfplumber integration remained skipped. `node --check` passed for both browser
+scripts.
+
+A fictional mixed-mode package was opened in a browser. The assisted proposal started
+collapsed and appeared after one click. The independent package's build-time data
+projection still omitted the AI values. In the adjudication panel, reviewer returns and
+the source were visible side by side; the AI proposal appeared on click. A scripted
+selection of the independent answer and a scripted correction were saved and exported.
+The resulting JSON passed `finalize`, producing a complete fictional ledger. This tests
+format and workflow behavior; it is not an observed research result or identity proof.
